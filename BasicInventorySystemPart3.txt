@@ -1,0 +1,56 @@
+local items = workspace:WaitForChild("Items")
+local inventoryPad = items:WaitForChild("InventoryPad")
+
+
+local inventory = {}
+
+local  function invenAdd(hit , item)
+	local player = game.Players:GetPlayerFromCharacter(hit.Parent)
+	if not player then return end
+	
+	if not inventory[player] then
+		inventory[player] = {
+			Apple = 0,
+			Sword = 0,
+			Potion = 0,
+		}
+	end
+	
+	if item.Name == "Apple" then
+		inventory[player].Apple += 1
+	end
+	
+	if item.Name == "Sword" then
+		inventory[player].Sword += 1
+	end
+	
+	if item.Name == "Potion" then
+		inventory[player].Potion += 1
+	end
+	
+end
+
+
+local function invenShow(hit)
+	local player = game.Players:GetPlayerFromCharacter(hit.Parent)
+	if not player then return end
+	
+	if not inventory[player] then
+		return
+	end
+	
+	print(player.Name .. " has " .. inventory[player].Apple .. " Apples ")
+	print(player.Name .. " has " .. inventory[player].Sword .. " Swords ")
+	print(player.Name .. " has " .. inventory[player].Potion .. " Potions ")
+	
+end
+
+for _, item in ipairs(items:GetChildren()) do
+	if item.Name ~= "InventoryPad" then
+		item.Touched:Connect(function(hit)
+			invenAdd(hit , item)
+		end)
+	end
+end
+
+inventoryPad.Touched:Connect(invenShow)

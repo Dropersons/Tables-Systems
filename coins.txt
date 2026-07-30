@@ -1,0 +1,18 @@
+local coin = workspace:WaitForChild("Coin")
+coin:SetAttribute("Touched", false)
+local playercoins = {}
+
+local function addCoins(hit)
+	local player = game.Players:GetPlayerFromCharacter(hit.Parent)
+	if not player then return end
+	
+	
+	if not playercoins[player] then
+		playercoins[player] = 0
+	end
+	
+	playercoins[player] += 1
+	print(player.Name .. "Has" .. playercoins[player].. "coins")
+end
+
+coin.Touched:Connect(addCoins)

@@ -1,0 +1,42 @@
+local bases = workspace:WaitForChild("Bases")
+
+local ownedBase = {}
+
+local function ownBase(hit , base)
+	local player = game.Players:GetPlayerFromCharacter(hit.Parent)
+	if not player then return end
+	
+	if ownedBase[base] then
+		print("Base already owned")
+		return
+	end
+	
+	ownedBase[base] = player
+	print(player.Name .. " Owns " .. base.Name)
+	
+end
+
+local function buyDropper(hit, base)
+	local player = game.Players:GetPlayerFromCharacter(hit.Parent)
+	if not player then return end
+	
+	if ownedBase[base] ~= player then
+		print("Not your base" .. player.Name)
+		return
+	end
+	print("Bought Dropper")
+end
+
+for _, base in ipairs(bases:GetChildren()) do
+	local claimPad = base:WaitForChild("ClaimPad")
+	local BuyButton = base:WaitForChild("BuyButton")
+
+	claimPad.Touched:Connect(function(hit)
+		ownBase(hit , base)
+	end)
+
+
+	BuyButton.Touched:Connect(function(hit)
+		buyDropper(hit , base)
+	end)
+end

@@ -1,0 +1,73 @@
+local bases = workspace:WaitForChild("Bases")
+local replicatedStorage = game:GetService("ReplicatedStorage")
+local cash = replicatedStorage:WaitForChild("Cash")
+local equippedBases = {}
+local boughtDroppers = {}
+local cashClones = {}
+local function baseOpt(hit , base , ClaimPad)
+	local player = game.Players:GetPlayerFromCharacter(hit.Parent)
+	if not player then return end
+	if equippedBases[base] then
+		print(" Base already owned ")
+		return
+	end
+	
+	equippedBases[base] = player
+	task.wait(0.1)
+	print(player.Name .. " owns " .. base.Name)
+	
+end
+
+local function buyDropper(hit , base , BuyButton , Dropper)
+	local count = 0
+	local player = game.Players:GetPlayerFromCharacter(hit.Parent)
+	if not player then return end
+	
+	if equippedBases[base] ~= player then
+		print(" Not your base " .. player.Name)
+		return
+	end
+	
+	if boughtDroppers[Dropper] then
+		return
+	end
+	
+	boughtDroppers[Dropper] = true
+	
+	Dropper.Transparency = 0
+	Dropper.CanCollide = true
+	print("Bought Dropper")
+	
+	BuyButton.Transparency = 1
+	BuyButton.CanCollide = false
+	
+	
+	
+	while count < 10 do
+		count += 1
+		local clone = cash:Clone()
+		clone.Parent = workspace
+		clone.CFrame = Dropper.CFrame + Vector3.new(0,-2,0)
+		table.insert(cashClones , clone)
+		task.wait(5)
+	end
+end
+
+for _, base in ipairs(bases:GetChildren()) do
+	local Dropper = base:WaitForChild("Dropper")
+	local ClaimPad = base:WaitForChild("ClaimPad")
+	local BuyButton = base:WaitForChild("BuyButton")
+	local Conveyor = base:WaitForChild("Conveyor")
+	
+	Dropper.Transparency = 1
+	Dropper.CanCollide = false
+	
+	ClaimPad.Touched:Connect(function(hit)
+		baseOpt(hit , base , ClaimPad)
+	end)	
+	
+	BuyButton.Touched:Connect(function(hit)
+		buyDropper(hit , base , BuyButton , Dropper)
+	end)
+end
+

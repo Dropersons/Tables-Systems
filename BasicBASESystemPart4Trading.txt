@@ -1,0 +1,104 @@
+local items = workspace:WaitForChild("Items")
+local inventoryPad = items:WaitForChild("InventoryPad")
+local remvePad = items:WaitForChild("RemovePad")
+local tradePad = items:WaitForChild("TradePad")
+
+
+local inventory = {}
+
+local function addInv(hit , item)
+	local player = game.Players:GetPlayerFromCharacter(hit.Parent)
+	if not player then return end
+	
+	if not inventory[player] then
+		inventory[player] = {
+			
+			Apple = 0,
+			Potion = 0,
+			Sword = 0	
+		}
+	end
+	
+	if item.Name == "Apple" then
+		inventory[player].Apple += 1
+	end
+	
+	if item.Name == "Potion" then
+		inventory[player].Potion += 1
+	end
+	
+	if item.Name == "Sword" then
+		inventory[player].Sword += 1
+	end
+	
+	
+end
+
+local function inventoryShow(hit)
+	local player = game.Players:GetPlayerFromCharacter(hit.Parent)
+	if not player then return end
+	
+	if not inventory[player] then
+		return
+	end
+	
+	print(player.Name .. " has " .. inventory[player].Apple .. " apples ")
+	print(player.Name .. " has " .. inventory[player].Potion .. " potions ")
+	print(player.Name .. " has " .. inventory[player].Sword .. " swords ")
+	
+	
+end
+
+local function removeFromInven(hit)
+	local player = game.Players:GetPlayerFromCharacter(hit.Parent)
+	if not player then return end
+	
+	if not inventory[player] then
+		return
+	end
+	
+	inventory[player].Apple = 0
+	print(player.Name .. " has " .. inventory[player].Apple .. " apples ")
+	
+	inventory[player].Potion = 0
+	print(player.Name .. " has " .. inventory[player].Potion .. " potions ")
+	
+	inventory[player].Sword = 0
+	print(player.Name .. " has " .. inventory[player].Sword .. " swords ")
+	
+end
+
+local function tradeItem(hit)
+	local player = game.Players:GetPlayerFromCharacter(hit.Parent)
+	if not player then return end
+	if not inventory[player] then
+		return
+	end
+	
+	if inventory[player].Apple >= 2 and inventory[player].Potion >= 1 then
+		inventory[player].Apple = inventory[player].Apple - 2
+		inventory[player].Potion = inventory[player].Potion - 1
+		inventory[player].Sword = inventory[player].Sword + 1
+		
+	else
+		return
+	end
+	
+	end
+	
+
+
+
+for _, item in ipairs(items:GetChildren()) do
+	if item.Name ~= "InventoryPad" and item.Name ~= "RemovePad" then
+		item.Touched:Connect(function(hit)
+			addInv(hit , item)
+		end)
+	end
+end
+
+inventoryPad.Touched:Connect(inventoryShow)
+
+remvePad.Touched:Connect(removeFromInven)
+
+tradePad.Touched:Connect(tradeItem)

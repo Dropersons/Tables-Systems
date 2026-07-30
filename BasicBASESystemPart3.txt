@@ -1,0 +1,92 @@
+local replicatedStorage = game:GetService("ReplicatedStorage")
+local cash = replicatedStorage:WaitForChild("Cash")
+
+local bases = workspace:WaitForChild("Bases")
+
+local ownedBase = {}
+local boughtDropper = {}
+local coins = {}
+local playerCash = {}
+
+local function ownBase(hit,base)
+	local player = game.Players:GetPlayerFromCharacter(hit.Parent)
+	if not player then return end
+	
+	if ownedBase[base]  then
+		print(" Base is already owned ")
+		return
+	end
+	
+	ownedBase[base] = player
+	print(player.Name .. " Owns " .. base.Name)
+end
+
+local function buyDroper(hit , base , BuyButton , Dropper)
+	local player = game.Players:GetPlayerFromCharacter(hit.Parent)
+	if not player then return end
+	
+	if ownedBase[base] ~= player then
+		print(" This is not your base ")
+		return
+	end
+	
+	if boughtDropper[BuyButton]  then
+		return
+	end
+	
+	boughtDropper[BuyButton] = true
+	print(" Bought Dropper ")
+	BuyButton.Transparency = 1
+	BuyButton.CanCollide = false
+	
+	local count = 0
+	while count < 10 do
+		count += 1
+		local clone = cash:Clone()
+		clone.Parent = workspace
+		clone.CFrame = Dropper.CFrame + Vector3.new(0,-2,0)
+		table.insert(coins , clone)
+		task.wait(5)
+	end
+	
+end
+
+local function cashCollection(hit , base)
+	if hit.Name ~= "Cash" then
+		return
+	end
+	
+	local player = ownedBase[base]
+	if not player then return end
+	
+	if not playerCash[player] then
+		playerCash[player] = 0
+	end
+	
+	playerCash[player] += 1
+	
+	print(player.Name .. "has" .. playerCash[player] .. "cash")
+	
+	hit:Destroy()
+end
+
+
+for _, base in ipairs(bases:GetChildren()) do
+	local Dropper = base:WaitForChild("Dropper")
+	local ClaimPad = base:WaitForChild("ClaimPad")
+	local BuyButton = base:WaitForChild("BuyButton")
+	local Conveyor = base:WaitForChild("Conveyor")
+	local Collector = base:WaitForChild("Collector")
+	
+	ClaimPad.Touched:Connect(function(hit)
+		ownBase(hit,base)
+	end)
+	
+	BuyButton.Touched:Connect(function(hit)
+		buyDroper(hit , base ,BuyButton , Dropper)
+	end)
+	
+	Collector.Touched:Connect(function(hit)
+		cashCollection(hit , base)
+	end)
+end
